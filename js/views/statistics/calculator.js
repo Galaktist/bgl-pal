@@ -53,7 +53,7 @@
 **  ============================================================================
 **  FUNCTIONS - STATIC: CALCULATIONS
 **  
-**  createEstimatedObject() -> pseudo Log Entry for user to test FX
+**  createEstimatedObject() -> pseudo Log Entry for user to test FX - DELETE!
 **  addToLogEntry(logObject) -> make the pseudo an actual Log Entry
 **  matchCalcBglToSelectedTime -> indexes to 1/2 hr whatever time user has entered
 **  estimateInsulinRequirement -> estimate insulin/food requirements for user FYI
@@ -181,7 +181,7 @@ export const CalculatorView = {
         this.bglStepMinLiteral = HelpConvert.getBglStepMinLiteral();
         this.renderAllSections();
         this.attachCalcIndependentStaticEventListeners();
-        this.attachCalcActionStaticEventListeners();
+        // this.attachCalcActionStaticEventListeners();
     },
 
     //==========================================================================
@@ -340,38 +340,6 @@ export const CalculatorView = {
         // this.attachDynamicEventListeners();
     },
 
-    //----- [CALC RENDER 2] -----
-    renderEstimateActions() {
-        // DATA
-        const bglStepMinFig = this.bglStepMinFigurative;
-        const timeNow = this.currentTime;
-        
-        // get timeNow but in good format for nearest half-hour
-        const objNow = this.calculatedBglData.find(obj => obj.time === timeNow);
-        console.log(this.calculatedBglData);
-        const myValue = objNow.bgl === null? objNow.bglCalced: objNow.bgl;
-        this.bglNowIndexed = myValue;
-
-        // HTML
-        const bglNow = document.getElementById('bgl-now');
-        const bglEstimate = document.getElementById('bgl-interpolated-estimate');
-        const timeHtml = document.getElementById('time-estimate');
-
-        // UPDATE HTML
-        bglEstimate.textContent = `estimated bgl = ${HelpConvert.displayAsCorrectGlucoseUnit(myValue)}`;
-        bglNow.value = HelpConvert.displayAsCorrectGlucoseUnit(myValue);    //get the interpolated value
-        bglNow.min = bglStepMinFig.min;
-        bglNow.max = bglStepMinFig.max;
-        bglNow.step = bglStepMinFig.step;
-        timeHtml.value = timeNow;
-
-        console.log(this.currentTime, timeHtml);
-
-        this.renderFoodDropDown(0);
-
-        // PUT IN ESTIMATES
-        this.estimateInsulinRequirement();
-    },
 
     //----- [CALC RENDER 3] -----
     renderCalculatedBglData() {
@@ -506,23 +474,11 @@ export const CalculatorView = {
     //==========================================================================
     //----   [        EVENT LISTENERS - STATIC: CALC INDEPENDENT        ]  -----
     //==========================================================================
+    // DELETE!
+    // const resetFoodButton
+    // const addFoodButton
+    
     attachCalcIndependentStaticEventListeners() {
-        const resetFoodButton = document.getElementById('reset-future');
-        resetFoodButton.addEventListener('click', () => {
-            this.resetFood();
-            this.previewObjects = [];
-            // this.resetEstimateActions();
-            this.renderEstimateActions();
-            // this.renderFutureRow();
-        });
-
-        const addFoodButton = document.getElementById('add-foods');
-        addFoodButton.addEventListener('click', () => {
-            //get count of existing number of selects
-            const selectCount = document.querySelectorAll('#food-selector-column select').length;
-            this.renderFoodDropDown(selectCount);
-        });
-
         const showOrNo = document.querySelectorAll('.toggle-option[data-action]');
         for(const button of showOrNo) {
             button.addEventListener('click', () => {
@@ -537,57 +493,13 @@ export const CalculatorView = {
     //==========================================================================
 
     //---------------- [FUNCTION STATIC INDEPENDENT 1] ------------------
-    resetFood() {
-        HelpHtml.clearHtmlCode('#food-selector-column');
-        HelpHtml.clearHtmlCode('#food-multiplier-column');
-    },
+    // DELETE!
+    // resetFood()
 
     //---------------- [FUNCTION STATIC INDEPENDENT 2] ------------------
-    renderFoodDropDown(index) {
-        const prefs = this.preferences;
-        const selectCount = document.querySelectorAll('#food-selector-column select').length;
-        if(index === 0 && selectCount === 1) return;
-
-        // ADD FOOD DROPDOWN
-        const foodsArray = prefs.foodArray;
-        const foodDropDown = document.getElementById('food-selector-column');
-        const foodMultiplier = document.getElementById('food-multiplier-column');
-        const dropDownOptions = [];
-
-        for(const item of foodsArray) {
-            dropDownOptions.push(item.name);
-        }
-
-        // foodsArray.forEach((item) => {});
-
-        //add food dropDown
-        const select = document.createElement('select');
-        select.name = `row-${index}}`;
-        select.dataset.action= 'dynamic-recalculate-bolus-on-change';
-        select.innerHTML = `
-            <option>...</option>
-            ${
-                dropDownOptions.map(food => {
-                    return `<option>${food}</option>`;
-                }).join('')
-            }
-        `;
-
-        foodDropDown.append(select);
-
-        //add multiplier box
-        const multiplier = document.createElement('input');
-        multiplier.name = `row-${index}`;
-        multiplier.dataset.action= 'dynamic-recalculate-bolus-on-change';
-        multiplier.type = 'number';
-        multiplier.dataset.value = 'food-multiplier-estimate';
-        multiplier.min = '0.0';
-        multiplier.value = '1.0';        
-        multiplier.step = '1.0';
-
-        foodMultiplier.append(multiplier);
-    },
-
+    // DELETE!
+    // renderFoodDropDown(index)
+     
     //---------------- [FUNCTION STATIC INDEPENDENT 3] ------------------
     changeShowPreference(action) {
         const prefs = this.preferences;
@@ -602,129 +514,73 @@ export const CalculatorView = {
     //==========================================================================
     //----   [        EVENT LISTENERS - STATIC: CALCULATIONS        ]  ---------
     //==========================================================================
-    attachCalcActionStaticEventListeners() {
-        const addToChartButton = document.getElementById('add-to-chart');
-        addToChartButton.addEventListener('click', () => {
-            const estObject = this.createEstimatedObject();
-            this.previewObjects.push(estObject);
-            console.log(this.previewObjects);
-            this.calculateCalculatorData(this.previewObjects);
-        });
-
-        const addToLogButton = document.getElementById('add-to-log');
-        addToLogButton.addEventListener('click', () => {
-            const estObject = this.createEstimatedObject();
-            this.addToLogEntry(estObject);
-            this.calculateCalculatorData();
-        });
-
-        const staticRecalculateOnChange = document.querySelectorAll('[data-action="static-recalculate-bolus-on-change"]');
-        for(const item of staticRecalculateOnChange) {
-            item.addEventListener('change', () => {
-                this.matchCalcBglToSelectedTime();
-                this.estimateInsulinRequirement();
-            });
-        }
-        
-        // staticRecalculateOnChange.forEach(item => {});
-    },
+    //DELETE! BLOCK
+    //attachCalcActionStaticEventListeners()
+    // addToChartButton
+    // addToLogButton
+    // staticRecalculateOnChange
+    //DELETED...
 
     //==========================================================================
     //--------   [        FUNCTIONS - STATIC: CALCULATIONS        ]  -----------
     //==========================================================================
     
     //---------------- [FUNCTION STATIC CALCULATIONS 1] ------------------
-    //for creating a pseudo Log Entry object
-    createEstimatedObject() {
-        // HTML VALUES
-        const time = document.getElementById('time-estimate').value;
-        const bgl = document.getElementById('bgl-now').value;
-        const exInt = document.querySelector('#future-calculation-tbody [data-value="exercise-intensity"]').value;
-        const rapidU = document.querySelector('#future-calculation-tbody [data-value="bolus-rapid-estimate"]').value;
-        const mediumU = document.querySelector('#future-calculation-tbody [data-value="bolus-medium-estimate"]').value;
-
-
-        console.log(Number.parseFloat(rapidU), Number.parseFloat(mediumU));
-        if(Number.parseFloat(rapidU) < 0 || Number.parseFloat(mediumU) < 0) {
-            HelpHtml.showMessage('insulin units must be > 0');
-            return;
-        }
-
-        //create food array for all foods
-        const foodArray = this.foodsAndMultipliersInto1Object();
-
-        //definites
-        const estObject = {};
-        estObject.bgl = HelpConvert.storeAsCorrectGlucoseUnit(bgl);
-        estObject.date = this.currentDate;
-        estObject.logTime = time;
-        estObject.id = `${this.currentDate}_${time}`;
-        estObject.glucoseUnit = 'mmol/L';
-
-        //optionals
-        if(exInt > 0) estObject.exercise = Number.parseInt(exInt);
-        if(foodArray.food.length > 0) estObject.food = foodArray.food;
-        if(rapidU > 0) estObject.rapidU = Number.parseFloat(rapidU);
-        if(mediumU > 0) estObject.mediumU = Number.parseFloat(mediumU);
-
-        return estObject;
-    },
+    //for creating a pseudo Log Entry object - DELETE! BLOCK
+    // createEstimatedObject()
+    // DELETED...
 
     //---------------- [FUNCTION STATIC CALCULATIONS 2] ------------------
-    addToLogEntry(logObject) {
-        const dateKey = `dailyLogData_${logObject.date}`;
-        const data = StorageService.get(dateKey);
-
-        //check no data has same logtime
-        const sameLogCheck = data.find(obj => obj.logTime === logObject.logTime);
-        if(sameLogCheck) {
-            HelpHtml.showMessage('this log time already exists');
-            return;
-        }
-
-        data.push(logObject);
-        HelpDateTime.sortTimes(data, 'logTime');
-
-        StorageService.set(dateKey, data);
-    },
+    // DELETE! BLOCK
+    // addToLogEntry(logObject)
+    // DELETED...
 
     //---------------- [FUNCTION STATIC CALCULATIONS 3] ------------------
-    matchCalcBglToSelectedTime() {
-        const time = document.getElementById('time-estimate').value;
-        const indexedTime = HelpDateTime.getTimesNearestIndexTime(this.currentTime, time);
-        console.log(time, indexedTime);
-        const object = this.chartData.find(obj => obj.time === indexedTime);
-        console.log(object);
-        const bglToDisplay = object.y;
+    // DELETE! BLOCK
+    // matchCalcBglToSelectedTime()
+    // DELETED...
 
-        console.log(bglToDisplay);
 
-        const bglNowRaw = document.getElementById('bgl-now');
-        bglNowRaw.value = bglToDisplay;
+    //----- [CALC RENDER 2] -----
+    renderEstimateActions() {   // DELETE! SOME STUFF HERE
+        // DATA
+        // const bglStepMinFig = this.bglStepMinFigurative;
+        const timeNow = this.currentTime;
+        
+        // get timeNow but in good format for nearest half-hour
+        const objNow = this.calculatedBglData.find(obj => obj.time === timeNow);
+        const myValue = objNow.bgl === null? objNow.bglCalced: objNow.bgl;
+        this.bglNowIndexed = HelpConvert.displayAsCorrectGlucoseUnit(myValue); //get the interpolated value
+
+        // HTML - CURRENT BGL
+        const bglEstimate = document.getElementById('bgl-interpolated-estimate');
+        bglEstimate.textContent = `current estimated bgl = ${HelpConvert.displayAsCorrectGlucoseUnit(myValue)}`;
+
+        // CALCULATE INSULIN AND GLUCOSE ESTIMATES
+        const htmlStuff = this.estimateInsulinRequirement();
+
+        // PUT IN ESTIMATES
+        const insulinRequired = htmlStuff.insRequired;
+        const glucoseRequired = htmlStuff.gluRequired;
+        
+        const htmlBolus = document.getElementById('bolus-calc-estimate');
+
+        htmlBolus.innerHTML = insulinRequired >= 0?
+            `extra insulin required = ${insulinRequired} (maybe)` :
+            `extra glucose required = ${glucoseRequired} grams (maybe)`;
     },
 
     //---------------- [FUNCTION STATIC CALCULATIONS 4] ------------------
     estimateInsulinRequirement() { 
-        console.log('ran estimated requirements')       ;
-        const bglNowRawValue = document.getElementById('bgl-now').value;
         const bglIndexedCorrectTo = this.bglStepMinLiteral.target;
-        // const bglCorrectToRawValue = document.getElementById('bgl-correct-to').value;
-        console.log(bglNowRawValue);
-        //don't calculate if no 'NOW' value
-        if(!bglNowRawValue) return;
-
-        //update bgl indexed to latest values
-        this.bglNowIndexed = HelpConvert.storeAsCorrectGlucoseUnit(bglNowRawValue);
-        // this.bglIndexed.bglCorrectTo = bglCorrectToIndexed;
-
-        //get timezone from time now
-        const timeHtmlRaw = document.getElementById('time-estimate').value;
-        console.log(timeHtmlRaw);
+        const bglNow = this.bglNowIndexed;
+        const timeHtmlRaw = this.currentTime;
+        
+        if(!bglNow) return; //don't calculate if no 'NOW' value
         if(!timeHtmlRaw) return;   //make sure there's a time
-
+                
         const timeHtml = HelpDateTime.getTimesNearestIndexTime(this.currentTime, timeHtmlRaw);
         
-        console.log('up to here?');
         //get pref arrays
         const prefs = this.preferences;
         const exFactors = prefs.exFactorArray;
@@ -734,7 +590,6 @@ export const CalculatorView = {
         const bglDropPer1U = HelpTz.getTimesTzUnit(timeHtml, 'bglDropPer1U');
         
         //calculate initial bgl change desired
-        // const bglIndexedCorrectTo = this.bglIndexed.bglCorrectTo;
         const bglIndexedChange = this.bglNowIndexed - bglIndexedCorrectTo;
         console.log(bglIndexedChange);
 
@@ -743,14 +598,37 @@ export const CalculatorView = {
         const saladMixer = this.combineFoodIntoSalad(myFoodObj.food);
         const bglUpFromSalad = saladMixer.glucoseGrams * bglDropPer1U / glucosePer1U;
 
-        //sum bgls changes on board (up and down)
+        //sum bgls changes on board (up and down) Plus already works on Future
         const bglsUpDown = this.sumBglsOnBoard(timeHtml);
         const bglUp = bglsUpDown.bglUpOnBoard;
         const bglDown = bglsUpDown.bglDownOnBoard;
 
+        //NEEDS REWORKING!! TO TAKE ACCOUNT OF CURRENT/FUTURE EXERCISE
         //get the factors
-        const exSelected = document.getElementById('exercise-selector').value;
-        const exFactor = exFactors.find(obj => obj.name === exSelected).factor;
+        // const exSelected = document.getElementById('exercise-selector').value;
+        // const exSelected = "5 HUGE";
+        console.log(this.indExerciseArray);
+        console.log(this.recentLoggedData);
+
+        const indexEX = this.indExerciseArray;
+        const recLogs = this.recentLoggedData;
+        let weightedExBolus = 0;
+        let sumBolus = 0;
+
+        for(let i = 0; i < recLogs.length; ++i) {
+            const bolusWeight = recLogs[i].rapidU?? 0;
+            const exFactor = indexEX[i].exFactor?? 1;
+
+            weightedExBolus += bolusWeight * exFactor;
+            sumBolus += bolusWeight;
+            console.log(bolusWeight, exFactor);
+        }
+
+        console.log(weightedExBolus, sumBolus);
+        const weightedExFactor = (weightedExBolus && sumBolus)? weightedExBolus/sumBolus : 1;
+        console.log(weightedExFactor);
+
+        // const exFactor = exFactors.find(obj => obj.name === exSelected).factor;
 
         //
         const prevLog = HelpLog.getPreviousLogInLogArray(timeHtml);
@@ -764,22 +642,22 @@ export const CalculatorView = {
         const seasonFactor = HelpSeason.getDatesSeasonFactor(today);
         
         //might need to get previous exercise to de-factor IOB and then re-factor with current tz exercise
-        const bglChangeRequired = bglIndexedChange + bglUpFromSalad + bglUp - (bglDown * prevExFactor / exFactor); //correction + food + on-board Up - on-board down de-factored        
-        const insulinRequired = Math.round(10 * bglChangeRequired * seasonFactor * exFactor / bglDropPer1U) / 10;
+        const bglChangeRequired = bglIndexedChange + bglUpFromSalad + bglUp - (bglDown * prevExFactor / weightedExFactor); //correction + food + on-board Up - on-board down de-factored
+        const insulinRequired = Math.round(10 * bglChangeRequired * seasonFactor * weightedExFactor / bglDropPer1U) / 10;
+
+        console.log(
+            'bgl change req:', bglChangeRequired,
+            'bglIdx:', bglIndexedChange,
+            'bglUpFroSalad:', bglUpFromSalad,
+            'bglUp:', bglUp,
+            'bglDown:', bglDown,
+            'prevExFactor:',prevExFactor,
+            'exFactor:',weightedExFactor
+        );
 
         const glucoseRequired = Math.round(-insulinRequired * glucosePer1U);
 
-        console.log(glucoseRequired, insulinRequired, glucosePer1U);
-
-        //get the html values
-        const htmlBolus = document.getElementById('bolus-calc-estimate');
-        htmlBolus.innerHTML = insulinRequired >= 0?
-            `estimated insulin = ${insulinRequired} (maybe)` :
-            `estimated glucose = ${glucoseRequired} grams (maybe)`;
-        const htmlRapid = document.querySelector('[data-value="bolus-rapid-estimate"]');
-        htmlRapid.value = insulinRequired >= 0? insulinRequired : '';
-
-        console.log(insulinRequired);
+        return {insRequired: insulinRequired, gluRequired: glucoseRequired};
     },
 
     //==========================================================================
@@ -881,23 +759,22 @@ export const CalculatorView = {
     //==========================================================================
     //---------------   [       MAIN CALC FUNCTION        ]  -------------------
     //==========================================================================
-    async calculateCalculatorData(estimatedObject) {
+    async calculateCalculatorData() {    //DELETE! EST OBJECT
         this.loading = true;
         document.getElementById('loading-indicator').classList.remove('hidden');
         document.querySelector('#bgl-predict-chart .empty-state').classList.remove('hidden');
         document.getElementById('no-data-msg').classList.add('hidden');
         document.getElementById('daily-log-table').classList.remove('hidden');
 
-        const prefs = this.preferences;        
-        if(!estimatedObject) prefs.userSelections.dashboardMessage = '...';
-
+        const prefs = this.preferences;
         const startTime = performance.now();
 
         await new Promise(resolve => setTimeout(resolve, 100));
 
         try {
             const hoursToGoBack = -16;
-            this.recentLoggedData = this.getSomeHoursAgoData(this.currentDate, this.currentTime, hoursToGoBack);
+            const hoursToGoForward = 8;
+            this.recentLoggedData = this.getSomeHoursAgoData(this.currentDate, this.currentTime, hoursToGoBack, hoursToGoForward);
 
             // show msg if this precalculateddata length is zero
             console.log(this.recentLoggedData);
@@ -914,33 +791,21 @@ export const CalculatorView = {
             // if precalculateddata length is zero, then 12 hours ago data is empty
             // this.recentLoggedData = preCalculatedData;
 
-            const addEstimatedObject = structuredClone(this.recentLoggedData);
-            console.log(addEstimatedObject);
+            const addLoggedObject = structuredClone(this.recentLoggedData);
+            console.log(addLoggedObject);
 
-            console.log(estimatedObject?.length);
-            for(let i = 0; i< estimatedObject?.length ; ++i) {
-                const obj = estimatedObject[i];
-                addEstimatedObject.push(obj);
-            }
-
-            // if(estimatedObject !== undefined) addEstimatedObject.push(estimatedObject[0]);
-            console.log(estimatedObject);
-            console.log(addEstimatedObject);
-
-            const indExerciseArray = this.getExFactorArray(addEstimatedObject, this.currentDate);
+            const indExerciseArray = this.getExFactorArray(addLoggedObject, this.currentDate);
             console.log(indExerciseArray);
             this.indExerciseArray = indExerciseArray;
 
-            const calculatedStep1Data = this.fixTimesGetHalfHourActions(addEstimatedObject);           
+            const calculatedStep1Data = this.fixTimesGetHalfHourActions(addLoggedObject);           
             
             this.calculatedBglData = this.combineInsFoodEx(calculatedStep1Data);
 
             this.renderAllCalcSections();
 
-            if(!estimatedObject) {
-                prefs.userSelections.dashboardMessage = this.createDashboardMessage();
-                StorageService.savePreferences(prefs);
-            }
+            prefs.userSelections.dashboardMessage = this.createDashboardMessage();
+            StorageService.savePreferences(prefs);
             
 
         } catch (error) {
@@ -961,16 +826,22 @@ export const CalculatorView = {
     //==========================================================================
 
     //----- [HELPER 1: GET SEVERAL HOURS AGO DATA] -----
-    getSomeHoursAgoData(todayDate, todayTime, hoursGoBack) {
-        console.log(todayDate, todayTime, hoursGoBack);
+    getSomeHoursAgoData(todayDate, todayTime, hoursGoBack, hoursGoForward) {
+        console.log(todayDate, todayTime, hoursGoBack, hoursGoForward);
+        
         // DATE & TIME TO GO BACK
         const backDateTime = HelpDateTime.addHoursToDateTime(todayDate, todayTime, hoursGoBack);
         const backDate = HelpDateTime.dateToDateStrKey(backDateTime);
         const backTime = HelpDateTime.dateToTimeStr(backDateTime);
 
+        // DATE & TIME TO GO FORWARD -> FUTURE LOGS TAKING OVER FROM MANUAL ESTIMATES
+        const forwardDateTime = HelpDateTime.addHoursToDateTime(todayDate, todayTime, hoursGoForward);
+        const forwardDate = HelpDateTime.dateToDateStrKey(forwardDateTime);
+        const forwardTime = HelpDateTime.dateToTimeStr(forwardDateTime);
+
         // DATA WITHIN WINDOW
         // const data = HelpLog.getLogDataNoBlanksDateTime(backDate, todayDate, backTime, todayTime);        
-        const data = StorageService.getLogData('no blanks', backDate, todayDate, backTime, todayTime);
+        const data = StorageService.getLogData('no blanks', backDate, forwardDate, backTime, forwardTime);
 
         return data;
     },
