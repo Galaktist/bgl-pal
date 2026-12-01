@@ -1914,6 +1914,7 @@ button.dashed {
     font-size: var(--font-sm);
     font-weight: 600;
     font-family: inherit;
+    margin-left: var(--spacing-md);
 }
 
 .badge.primary {
