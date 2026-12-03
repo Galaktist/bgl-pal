@@ -1187,6 +1187,14 @@ table.smallish-table {
     font-size: var(--font-xs);
 }
 
+table.smallish-table th {
+    padding: var(--spacing-xxs);
+}
+
+table.smallish-table td {
+    padding: var(--spacing-xs);
+}
+
 td:read-only {
     cursor: var(--mouse-default);
 }
