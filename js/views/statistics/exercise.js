@@ -165,7 +165,7 @@ export const ExerciseView = {
                 <td data-index="chart-cell" class="color-exercise-${row.exercise}">${HelpConvert.displayAsCorrectGlucoseUnit(row.bglChange)}</td>
                 <td>${row.bolusType}</td>
                 <td>${row.bolusType === ''? '' : row.bolusUnits.toFixed(1)}</td>
-                <td>${row.bolusType === ''? '' : `${100*row.bolusInsulinAction}%`}</td>
+                <td>${row.bolusType === ''? '' : `${100*row.bolusInsulinAction.toFixed(0)}%`}</td>
                 <td data-index="chart-cell" class="color-exercise-${row.exercise}">${row.bolusType === ''? '' : row.estimatedInsulin.toFixed(1)}
                     <span class="tooltip adjust-right">
                     =[units x action]/[${row.seasonalFactor} x ${row.tzFactor}]</span>
