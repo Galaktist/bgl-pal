@@ -875,6 +875,7 @@ export const LogView = {
         dayLogsArr[rowIdx].food.push({ name: '', multiplier: 1 });
 
         console.log(dayLogsArr[rowIdx]);
+        console.log(dayLogsArr);
 
         //save and re-render
         StorageService.saveRowData(dayLogsArr, this.currentDate);
@@ -884,14 +885,15 @@ export const LogView = {
     //---------------- [FUNCTION DYNAMIC 3B] ------------------
     updateFoodText(rowIdx, foodIdx, value) {
         console.log(value);
+        const foodToAdd = value.toLowerCase();
         const dayLogsArr = this.dayLogsArray;
 
         if(dayLogsArr[rowIdx].food[foodIdx]) {
-            dayLogsArr[rowIdx].food[foodIdx].name = value;
+            dayLogsArr[rowIdx].food[foodIdx].name = foodToAdd;
         }
 
         // this.saveFoodToDictionary(value);
-        this.saveFoodToDictionary(value);
+        this.saveFoodToDictionary(foodToAdd);   //made lower case for consistency
         
         
         StorageService.saveRowData(dayLogsArr, this.currentDate);
@@ -901,13 +903,15 @@ export const LogView = {
     },
 
     //---------------- [FUNCTION DYNAMIC 3C] ------------------
-    saveFoodToDictionary(food) {
-        if(this.preferences.foodDictionary.includes(food)) return;
+    saveFoodToDictionary(food) {       
+        const foodToAdd = food.toLowerCase();
+        const foodDictionaryToSort = this.preferences.foodDictionary;
+
+        if(foodDictionaryToSort.includes(foodToAdd)) return;
 
         this.preferences = StorageService.getPreferences();
-        const foodDictionaryToSort = this.preferences.foodDictionary;
         
-        foodDictionaryToSort.push(food);
+        foodDictionaryToSort.push(foodToAdd);
         HelpString.sortNames(foodDictionaryToSort);
 
         console.log(foodDictionaryToSort);
