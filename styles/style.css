@@ -1868,7 +1868,7 @@ button.dashed {
 
 /* like a radio/only 1 selector */
 .toggle-option {
-    padding: 1vh 2vw;
+    padding: 1vh 0.5vw;
     background: transparent;
     border: var(--border-xs);
     color: var(--text-secondary);
