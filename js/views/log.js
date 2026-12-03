@@ -322,7 +322,7 @@ export const LogView = {
                 <td class="${intensity ? 'has-data' : ''} exercise-col">
                     <select data-index="${idx}">
                         ${[0, 1, 2, 3, 4, 5].map(i => `
-                        <option value="${i}" ${intensity == i ? 'selected' : ''}>${i}</option>
+                        <option value="${i}" ${intensity === i ? 'selected' : ''}>${i}</option>
                         `).join('')}
                     </select>
                 </td>
