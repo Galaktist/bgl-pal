@@ -562,12 +562,15 @@ export const CalculatorView = {
         // PUT IN ESTIMATES
         const insulinRequiredMinEx = htmlStuff.insRequiredMinEx;
         const insulinRequiredMaxEx = htmlStuff.insRequiredMaxEx;
+        const insulinRangeToPrint = insulinRequiredMinEx == insulinRequiredMaxEx?
+        `${insulinRequiredMaxEx}` :
+        `${insulinRequiredMaxEx}-${insulinRequiredMinEx}` ;
         const glucoseRequired = htmlStuff.gluRequired;
         
         const htmlBolus = document.getElementById('bolus-calc-estimate');
 
         htmlBolus.innerHTML = insulinRequiredMaxEx >= 0?
-            `extra insulin required: <span class="color-primary">${insulinRequiredMaxEx}-${insulinRequiredMinEx} units</span> (maybe) <br>`:
+            `extra insulin required: <span class="color-primary">${insulinRangeToPrint} units</span> (maybe) <br>`:
             `extra glucose required: <span class="color-primary">${glucoseRequired} grams</span> (maybe)`;
     },
 
