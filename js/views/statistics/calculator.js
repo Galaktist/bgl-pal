@@ -554,20 +554,21 @@ export const CalculatorView = {
 
         // HTML - CURRENT BGL
         const bglEstimate = document.getElementById('bgl-interpolated-estimate');
-        bglEstimate.textContent = `current estimated bgl = ${HelpConvert.displayAsCorrectGlucoseUnit(myValue)}`;
+        bglEstimate.innerHTML = `current estimated bgl: <span class="color-primary">${HelpConvert.displayAsCorrectGlucoseUnit(myValue)}</span>`;
 
         // CALCULATE INSULIN AND GLUCOSE ESTIMATES
         const htmlStuff = this.estimateInsulinRequirement();
 
         // PUT IN ESTIMATES
-        const insulinRequired = htmlStuff.insRequired;
+        const insulinRequiredMinEx = htmlStuff.insRequiredMinEx;
+        const insulinRequiredMaxEx = htmlStuff.insRequiredMaxEx;
         const glucoseRequired = htmlStuff.gluRequired;
         
         const htmlBolus = document.getElementById('bolus-calc-estimate');
 
-        htmlBolus.innerHTML = insulinRequired >= 0?
-            `extra insulin required = ${insulinRequired} (maybe)` :
-            `extra glucose required = ${glucoseRequired} grams (maybe)`;
+        htmlBolus.innerHTML = insulinRequiredMaxEx >= 0?
+            `extra insulin required: <span class="color-primary">${insulinRequiredMaxEx}-${insulinRequiredMinEx} units</span> (maybe) <br>`:
+            `extra glucose required: <span class="color-primary">${glucoseRequired} grams</span> (maybe)`;
     },
 
     //---------------- [FUNCTION STATIC CALCULATIONS 4] ------------------
@@ -580,10 +581,6 @@ export const CalculatorView = {
         if(!timeHtmlRaw) return;   //make sure there's a time
                 
         const timeHtml = HelpDateTime.getTimesNearestIndexTime(this.currentTime, timeHtmlRaw);
-        
-        //get pref arrays
-        const prefs = this.preferences;
-        const exFactors = prefs.exFactorArray;
 
         //look up insulin to bgl ratio for timezone
         const glucosePer1U = HelpTz.getTimesTzUnit(timeHtml, 'glucosePer1U');
@@ -591,7 +588,6 @@ export const CalculatorView = {
         
         //calculate initial bgl change desired
         const bglIndexedChange = this.bglNowIndexed - bglIndexedCorrectTo;
-        console.log(bglIndexedChange);
 
         //get foods and multipliers into 1 object and get bglUP
         const myFoodObj = this.foodsAndMultipliersInto1Object();
@@ -603,61 +599,27 @@ export const CalculatorView = {
         const bglUp = bglsUpDown.bglUpOnBoard;
         const bglDown = bglsUpDown.bglDownOnBoard;
 
-        //NEEDS REWORKING!! TO TAKE ACCOUNT OF CURRENT/FUTURE EXERCISE
-        //get the factors
-        // const exSelected = document.getElementById('exercise-selector').value;
-        // const exSelected = "5 HUGE";
-        console.log(this.indExerciseArray);
-        console.log(this.recentLoggedData);
-
-        const indexEX = this.indExerciseArray;
-        const recLogs = this.recentLoggedData;
-        let weightedExBolus = 0;
-        let sumBolus = 0;
-
-        for(let i = 0; i < recLogs.length; ++i) {
-            const bolusWeight = recLogs[i].rapidU?? 0;
-            const exFactor = indexEX[i].exFactor?? 1;
-
-            weightedExBolus += bolusWeight * exFactor;
-            sumBolus += bolusWeight;
-            console.log(bolusWeight, exFactor);
-        }
-
-        console.log(weightedExBolus, sumBolus);
-        const weightedExFactor = (weightedExBolus && sumBolus)? weightedExBolus/sumBolus : 1;
-        console.log(weightedExFactor);
-
-        // const exFactor = exFactors.find(obj => obj.name === exSelected).factor;
-
-        //
-        const prevLog = HelpLog.getPreviousLogInLogArray(timeHtml);
-        const prevLogIndexed = HelpDateTime.getTimesNearestIndexTime(this.currentTime, prevLog);
-        console.log(prevLog, prevLogIndexed, timeHtml);
-        // const prevTz = HelpTz.getTzTimesPrevTzName(timeHtml);
-        // const prevTzLog = tzArray.find(obj => obj.name === prevTz).log;
+        //NEEDS REWORKING!! TO TAKE ACCOUNT OF CURRENT/FUTURE EXERCISE - range decided on
+        // eg another option is taking average of last exercises recorded >= current time
+        const xFactorsVals = this.indExerciseArray.map(d => d.exFactor);
+        const xFactorMax = Math.max(...xFactorsVals);
+        const xFactorMin = Math.min(...xFactorsVals);
         
-        const prevExFactor = this.calculatedBglData.find(obj => obj.time === prevLogIndexed).exFactor;
         const today = this.currentDate;
         const seasonFactor = HelpSeason.getDatesSeasonFactor(today);
         
         //might need to get previous exercise to de-factor IOB and then re-factor with current tz exercise
-        const bglChangeRequired = bglIndexedChange + bglUpFromSalad + bglUp - (bglDown * prevExFactor / weightedExFactor); //correction + food + on-board Up - on-board down de-factored
-        const insulinRequired = Math.round(10 * bglChangeRequired * seasonFactor * weightedExFactor / bglDropPer1U) / 10;
+        //LOOKS LIKE NOT NEEDED - FUTURE BGLUP/BGLDOWN SUMMED AND EX-FACTORED ALREADY
+        const bglChangeRequired = bglIndexedChange + bglUpFromSalad + bglUp - bglDown; //correction + food + on-board Up - on-board down
 
-        console.log(
-            'bgl change req:', bglChangeRequired,
-            'bglIdx:', bglIndexedChange,
-            'bglUpFroSalad:', bglUpFromSalad,
-            'bglUp:', bglUp,
-            'bglDown:', bglDown,
-            'prevExFactor:',prevExFactor,
-            'exFactor:',weightedExFactor
-        );
+        //INSULIN CALC WOULD BE AFFECTED BY EXERCISE FACTOR - get MAX insulin & MIN ins based on 0-5
+        const insulinRequiredMinEx = Math.round(10 * bglChangeRequired * seasonFactor / xFactorMin / bglDropPer1U) / 10;
+        const insulinRequiredMaxEx = Math.round(10 * bglChangeRequired * seasonFactor / xFactorMax / bglDropPer1U) / 10;
+        const insulinRequiredIgnoreExFactor = Math.round(10 * bglChangeRequired * seasonFactor / bglDropPer1U) / 10;
 
-        const glucoseRequired = Math.round(-insulinRequired * glucosePer1U);
+        const glucoseRequired = Math.round(-insulinRequiredIgnoreExFactor * glucosePer1U);
 
-        return {insRequired: insulinRequired, gluRequired: glucoseRequired};
+        return {insRequiredMaxEx: insulinRequiredMaxEx, insRequiredMinEx: insulinRequiredMinEx, gluRequired: glucoseRequired};
     },
 
     //==========================================================================

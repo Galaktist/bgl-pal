@@ -295,6 +295,7 @@ export const FoodDatabaseView = {
         const foodDictionary = this.foodDictionArray;
         const foodPrelim = [];
         const foodsNotCategorised = [];
+        // const foodsToDelete = [];
         const allLogs = StorageService.getLogData('all');
 
         //look up any uncategorised foods from food logs - ideally want an array of all foods used that won't get added to if the food already exists
@@ -309,6 +310,7 @@ export const FoodDatabaseView = {
                 for(let j = 0; j<allLogs.length; ++j) {
                     const object = allLogs[j];
                     const foodObject = object?.food;
+                    console.log(foodObject);
                     if(foodObject) {
                         const isFoodThere = foodObject.find(item => item.name === food);
                         foodCount += isFoodThere? 1 : 0;
@@ -330,6 +332,7 @@ export const FoodDatabaseView = {
 
             if(foodCounter > 0) foodsNotCategorised.push(foodName);
             // if(foodCounter === 0) this.deleteDictionaryFood(foodName);
+            if(foodCounter === 0) this.deleteDictionaryFood(foodName);
         }
 
         const uncategoryCard = document.getElementById('uncategorised-card');
@@ -398,6 +401,8 @@ export const FoodDatabaseView = {
         foodDictionary.splice(indexToDelete, 1); //remove 1 element at found index
 
         console.log(foodDictionary);
+        this.preferences.foodDictionary = foodDictionary;
+        console.log(this.preferences.foodDictionary);
 
         StorageService.savePreferences(this.preferences);
     },
