@@ -912,11 +912,9 @@ export const LogView = {
         this.preferences = StorageService.getPreferences();
         
         foodDictionaryToSort.push(foodToAdd);
-        HelpString.sortNames(foodDictionaryToSort);
+        const sortedDictionary = HelpString.sortNames(foodDictionaryToSort);
 
-        console.log(foodDictionaryToSort);
-
-        this.preferences.foodDictionary = foodDictionaryToSort;
+        this.preferences.foodDictionary = sortedDictionary;
 
         StorageService.savePreferences(this.preferences);
     },
