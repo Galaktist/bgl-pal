@@ -560,16 +560,17 @@ export const CalculatorView = {
         const htmlStuff = this.estimateInsulinRequirement();
 
         // PUT IN ESTIMATES
-        const insulinRequiredMinEx = htmlStuff.insRequiredMinEx;
-        const insulinRequiredMaxEx = htmlStuff.insRequiredMaxEx;
-        const insulinRangeToPrint = insulinRequiredMinEx == insulinRequiredMaxEx?
-        `${insulinRequiredMaxEx}` :
-        `${insulinRequiredMaxEx}-${insulinRequiredMinEx}` ;
+        const insulinRequiredExNone = htmlStuff.insRequiredExNone;
+        const insulinRequiredExHuge = htmlStuff.insRequiredExHuge;
+        const insulinRangeToPrint = insulinRequiredExNone == insulinRequiredExHuge?
+        `${insulinRequiredExNone}` :
+        `${insulinRequiredExHuge}-${insulinRequiredExNone}` ;
+
         const glucoseRequired = htmlStuff.gluRequired;
         
         const htmlBolus = document.getElementById('bolus-calc-estimate');
 
-        htmlBolus.innerHTML = insulinRequiredMaxEx >= 0?
+        htmlBolus.innerHTML = insulinRequiredExHuge >= 0?
             `extra insulin required: <span class="color-primary">${insulinRangeToPrint} units</span> (maybe) <br>`:
             `extra glucose required: <span class="color-primary">${glucoseRequired} grams</span> (maybe)`;
     },
@@ -605,8 +606,8 @@ export const CalculatorView = {
         //NEEDS REWORKING!! TO TAKE ACCOUNT OF CURRENT/FUTURE EXERCISE - range decided on
         // eg another option is taking average of last exercises recorded >= current time
         const xFactorsVals = this.indExerciseArray.map(d => d.exFactor);
-        const xFactorMax = Math.max(...xFactorsVals);
-        const xFactorMin = Math.min(...xFactorsVals);
+        const xFactorNone = Math.max(...xFactorsVals);
+        const xFactorHuge = Math.min(...xFactorsVals);
         
         const today = this.currentDate;
         const seasonFactor = HelpSeason.getDatesSeasonFactor(today);
@@ -616,13 +617,14 @@ export const CalculatorView = {
         const bglChangeRequired = bglIndexedChange + bglUpFromSalad + bglUp - bglDown; //correction + food + on-board Up - on-board down
 
         //INSULIN CALC WOULD BE AFFECTED BY EXERCISE FACTOR - get MAX insulin & MIN ins based on 0-5
-        const insulinRequiredMinEx = Math.round(10 * bglChangeRequired * seasonFactor / xFactorMin / bglDropPer1U) / 10;
-        const insulinRequiredMaxEx = Math.round(10 * bglChangeRequired * seasonFactor / xFactorMax / bglDropPer1U) / 10;
+        const insulinRequiredExNone = Math.round(10 * bglChangeRequired * seasonFactor * xFactorNone / bglDropPer1U) / 10;
+        const insulinRequiredExHuge = Math.round(10 * bglChangeRequired * seasonFactor * xFactorHuge / bglDropPer1U) / 10;
         const insulinRequiredIgnoreExFactor = Math.round(10 * bglChangeRequired * seasonFactor / bglDropPer1U) / 10;
+        console.log(bglDropPer1U);
 
         const glucoseRequired = Math.round(-insulinRequiredIgnoreExFactor * glucosePer1U);
 
-        return {insRequiredMaxEx: insulinRequiredMaxEx, insRequiredMinEx: insulinRequiredMinEx, gluRequired: glucoseRequired};
+        return {insRequiredExNone: insulinRequiredExNone, insRequiredExHuge: insulinRequiredExHuge, gluRequired: glucoseRequired};
     },
 
     //==========================================================================
