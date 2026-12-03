@@ -1,5 +1,5 @@
 const APP_PREFIX = 'bglpal_';
-const VERSION = 'v11';
+const VERSION = 'v12';
 const CACHE_NAME = APP_PREFIX + VERSION;
 
 // every file needed for offline
