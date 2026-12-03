@@ -1162,7 +1162,8 @@ export const HelpTz = {
 //==============================================================================
 
 export const HelpString = {
-    sortNames(array, name) {
+    sortNames(arrayOg, name) {
+        const array = arrayOg;
         
         if(name) {
             array.sort((a, b) => {
@@ -1189,7 +1190,8 @@ export const HelpString = {
                 }
                 return 0;   //group is same
             });
-        }        
+        }
+        return array;
     },
 };
 
