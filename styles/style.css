@@ -2143,7 +2143,7 @@ button.non-symbol {
 
 .star-repeat {
     /* background-image: url('/images/star_less_128_128.png'); */
-    background-image: url('../images/star_less_128_512.png');
+    background-image: url('../images/star_less_128_256.png');
     border-bottom: none;
     background-position: center; /* Centers image */
     /* background-size: cover; Ensures image covers entire element */
