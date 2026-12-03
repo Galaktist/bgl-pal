@@ -562,7 +562,7 @@ export const CalculatorView = {
         // PUT IN ESTIMATES
         const insulinRequiredExNone = htmlStuff.insRequiredExNone;
         const insulinRequiredExHuge = htmlStuff.insRequiredExHuge;
-        const insulinRangeToPrint = insulinRequiredExNone == insulinRequiredExHuge?
+        const insulinRangeToPrint = insulinRequiredExNone === insulinRequiredExHuge?
         `${insulinRequiredExNone}` :
         `${insulinRequiredExHuge}-${insulinRequiredExNone}` ;
 
