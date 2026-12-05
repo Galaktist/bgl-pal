@@ -624,7 +624,7 @@ export const CalculatorView = {
 
         const glucoseRequired = Math.round(-insulinRequiredIgnoreExFactor * glucosePer1U);
 
-        return {insRequiredExNone: insulinRequiredExNone, insRequiredExHuge: insulinRequiredExHuge, gluRequired: glucoseRequired};
+        return {insRequiredExNone: insulinRequiredExNone.toFixed(1), insRequiredExHuge: insulinRequiredExHuge.toFixed(1), gluRequired: glucoseRequired.toFixed(0)};
     },
 
     //==========================================================================
