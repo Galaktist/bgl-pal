@@ -501,7 +501,6 @@ export const LogView = {
 
     //---------------- [FUNCTION STATIC 2] ------------------
     copyYesterdayCol(col) {
-        console.log(col);
         const yesterday = HelpDateTime.addDays(this.currentDate, -1);
         const dateKey = HelpDateTime.dateToDateStrKey(yesterday);
         const dataYesterday = this.loadNewOrExistingData(dateKey);
@@ -514,29 +513,44 @@ export const LogView = {
         //eg bgl from yesterday - want to get log time and bgl
         for(let i = 0 ; i  < dataYesterday.length ; ++i) {
             const obj = dataYesterday[i];
-            console.log(obj);
-            const log = obj.logTime;
+            const logtimeYesterday = obj.logTime;
             const yesterdayValue = obj[col];
 
-            console.log(obj, log, yesterdayValue);
+            if(!yesterdayValue) continue;
 
-            //check if this log exists in today's and overwrite if so
-            const todayObj = dataToday.find(obj => obj.logTime === log);
-            
-            //need to have both a value from yesterday and a matching log to put it
-            if(!(todayObj && yesterdayValue)) continue;
-            
+            // find closest logtime today to that value from yesterday
+            let minTimeDelta;
+            let matchingTodayLogtime;
+
+            //take closest log time from today to match yesterday
+            for(let j = 0; j < dataToday.length; ++j) {                
+                const timeToday = dataToday[j]['logTime'];
+                const timeCheck = Math.abs(HelpDateTime.calculateMinutesDifference(logtimeYesterday, timeToday));
+                
+                if(j === 0) {
+                    minTimeDelta = timeCheck;
+                    matchingTodayLogtime = timeToday;
+                    console.log(minTimeDelta, matchingTodayLogtime);
+                    continue;
+                }
+
+                if(timeCheck < minTimeDelta) {
+                    minTimeDelta = timeCheck;
+                    matchingTodayLogtime = timeToday;
+                    console.log(minTimeDelta, matchingTodayLogtime);
+                }
+            }
+
+            //overwrite with closest log if there's a value
+            const todayObj = dataToday.find(obj => obj.logTime === matchingTodayLogtime);            
             todayObj[col] = yesterdayValue;
             ++counter;
         }
-        console.log(counter);
 
         if(counter === 0) {
             HelpHtml.showMessage('no values (or matching log times) to copy in');
             return;
         }
-
-        console.log(dataToday);
 
         StorageService.saveRowData(dataToday, todayKey);
         this.renderTable();
@@ -987,18 +1001,57 @@ export const LogView = {
     },
 
     //---------------- [FUNCTION DYNAMIC 4] ------------------
-    copyYesterdayRow(row) {
+    copyYesterdayRow(row) { //row = time
         const yesterday = HelpDateTime.addDays(this.currentDate, -1);
         const dateKey = HelpDateTime.dateToDateStrKey(yesterday);
         const dataYesterday = this.loadNewOrExistingData(dateKey);        
         const todayKey = this.currentDate;
         const dataToday = this.dayLogsArray;
+        let counter = 0;
+        
+        // find closest logtime today to that value from yesterday
+        let minTimeDelta;
+        let matchingTodayLogtime;
+        let matchingYesterdayLogtime;
 
-        //check if log exists yesterday - return if it doesn't
-        const yesterdaySameLog = dataYesterday.find(obj => obj.logTime === row);
-        if (!yesterdaySameLog) {
+        const timeToday = row;
+
+        //check if any data exists in closest log row
+        console.log(row, dataToday, dataYesterday);
+
+        //eg lunch row from yesterday - want to get log time and all info
+        for(let i = 0 ; i < dataYesterday.length ; ++i) {
+            const obj = dataYesterday[i];
+            const logtimeYesterday = obj.logTime;
+            
+            const timeCheck = Math.abs(HelpDateTime.calculateMinutesDifference(logtimeYesterday, timeToday));
+
+            if(i === 0) {
+                minTimeDelta = timeCheck;
+                matchingTodayLogtime = timeToday;
+                matchingYesterdayLogtime = logtimeYesterday;
+                console.log(minTimeDelta, matchingTodayLogtime);
+                continue;
+            }
+
+            if(timeCheck < minTimeDelta) {
+                minTimeDelta = timeCheck;
+                matchingTodayLogtime = timeToday;
+                matchingYesterdayLogtime = logtimeYesterday;
+                console.log(minTimeDelta, matchingTodayLogtime);
+            }
+        }
+        console.log(minTimeDelta, matchingTodayLogtime, matchingYesterdayLogtime);
+        // if(!yesterdayValuesLength <= 3) return;   //nothing to copy over
+
+
+        //overwrite with closest log if there are values to write in
+        const yesterdaySameLog = dataYesterday.find(obj => obj.logTime === matchingYesterdayLogtime);
+
+        // skip if no data of note in closest log
+        if (Object.keys(yesterdaySameLog).length <=3) {
             // eslint-disable-next-line quotes
-            HelpHtml.showMessage("this log time doesn't exist yesterday");
+            HelpHtml.showMessage("closest log time yesterday doesn't have data");
             return;
         }
 
