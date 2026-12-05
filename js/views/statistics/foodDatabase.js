@@ -144,11 +144,75 @@ export const FoodDatabaseView = {
     //-----------------------       [RENDERING]        -------------------------
     //==========================================================================
     renderAllSections() {
+        this.makeAllDictionaryLowerCase();
+        this.makeAllLOGLowerCase();
         this.renderHeading();
         this.renderUncatLogToggle();
         this.renderDropdowns();
         this.renderExtantFoodsTable();
         this.renderUncategorisedLogFoods();
+    },
+
+    makeAllLOGLowerCase() {
+        for(let i = 0; i < localStorage.length; ++i) {
+            const key = localStorage.key(i);
+            if(key && key.startsWith('dailyLogData_')) {
+                try{
+                    const logDataKey = JSON.parse(localStorage.getItem(key));
+
+                    let dateKey = '2026-04-01'; //April 1st
+                
+                    for(let j = 0 ; j < logDataKey.length ; ++j) {
+                        
+                        const logEntry = logDataKey[j];
+                        dateKey = logEntry['date'];
+                        
+                        if(!logEntry['food']) continue;
+                        const foodToLC = logEntry['food'];
+                        
+                        console.log(foodToLC);
+                        for(let k = 0; k < foodToLC.length; ++k) {
+                            console.log(foodToLC[k]);
+                            foodToLC[k]['name'] = foodToLC[k]['name'].toLowerCase();
+                        }
+                        
+                        // for(let k = 0; k < )
+
+                        // newDayLog.push(logEntry);
+                    }
+
+                    // localStorage.removeItem(key);
+                    // this.saveRowData(newDayLog, dateKey);                
+
+                } catch (warn) {
+                    const logDataKey = localStorage.getItem(key);
+                    console.log(logDataKey, key);
+                    console.warn(`Could not parse JSON for key ${key}. Storing as a raw string`, warn);
+                }
+            }
+        }
+    },
+
+    makeAllDictionaryLowerCase() {
+        this.preferences = StorageService.getPreferences();
+        const foodDictionaryToLowerC = this.preferences.foodDictionary;
+
+        const arrayLowered = [];
+
+        for(let i = 0; i < foodDictionaryToLowerC.length; ++i) {
+            const food = foodDictionaryToLowerC[i];
+            console.log(food);
+            const foodLowered = food.toLowerCase();
+            arrayLowered.push(foodLowered);
+        }
+        console.log(arrayLowered);
+        // return;
+
+        this.preferences.foodDictionary = arrayLowered;
+
+        console.log(this.preferences.foodDictionary);
+
+        StorageService.savePreferences(this.preferences);
     },
 
     //---------------- [RENDER 1] ------------------
@@ -562,7 +626,8 @@ export const FoodDatabaseView = {
     //--------- [FUNCTION STATIC MODAL 2] -----------
     saveFoodModal() {
         const foodNameElement = document.querySelector('#food-modal [data-index="name"]');
-        const foodName = foodNameElement.value.trim();
+        const foodName = foodNameElement.value.trim().toLowerCase();
+        console.log(foodName);
         const carb = document.querySelector('#food-modal [data-index="glucose-per-serving"]');
         const foodsArray = this.foodAllArray;
         const foodDictionArray = this.foodDictionary;
@@ -594,9 +659,18 @@ export const FoodDatabaseView = {
             // ***** and save to dictionary
             this.saveFoodToDictionary(foodName);
         }
-        console.log(foodsArray);
         
         const prefs = this.preferences;
+
+        // put all to lower-case
+        for(let i = 0; i < foodsArray.length; ++i) {
+            foodsArray[i]['name'] = foodsArray[i]['name'].toLowerCase();
+            foodsArray[i]['glucoseGPerServing'] = Number.parseInt(foodsArray[i]['glucoseGPerServing']);
+        }
+        console.log(foodsArray);
+
+
+        HelpString.sortNames(foodsArray, 'name');   //first by name, then by group
         HelpString.sortNames(foodsArray, 'group');
         prefs.foodArray = foodsArray;
         StorageService.savePreferences(this.preferences);
@@ -626,8 +700,8 @@ export const FoodDatabaseView = {
         const notes = document.querySelector('#food-modal [data-index="food-notes"]');
 
         const foodObj = {
-            name: foodName.value,
-            glucoseGPerServing: glucoseGPerServing.value,
+            name: foodName.value.toLowerCase(),
+            glucoseGPerServing: Number.parseInt(glucoseGPerServing.value),
             serving: servingSize.value,
             foodGI: foodGI.value,
             category: foodCat.value,

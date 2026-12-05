@@ -240,7 +240,7 @@ export const CalculatorView = {
         const prefs = this.preferences;
 
         //glucose unit from Settings for headings
-        const bglUnitSettings = prefs.userSelections.glucoseUnit;
+        // const bglUnitSettings = prefs.userSelections.glucoseUnit;
         const bglUnitHeadings = document.querySelectorAll('.bgl-heading');
         
         for(const heading of bglUnitHeadings) {
@@ -739,8 +739,8 @@ export const CalculatorView = {
         await new Promise(resolve => setTimeout(resolve, 100));
 
         try {
-            const hoursToGoBack = -16;
-            const hoursToGoForward = 8;
+            const hoursToGoBack = -11;
+            const hoursToGoForward = 13;
             this.recentLoggedData = this.getSomeHoursAgoData(this.currentDate, this.currentTime, hoursToGoBack, hoursToGoForward);
 
             // show msg if this precalculateddata length is zero
