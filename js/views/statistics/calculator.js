@@ -401,7 +401,7 @@ export const CalculatorView = {
                 <tr data-index="${idx}" class="${row.time === this.currentTime? 'active' : ''}">
                     <td data-value="log-time" >${row.time}</td>
                     <td data-value="bgl-actual" class="${classOfBgl}"><span class="badge icon-style">${HelpConvert.displayAsCorrectGlucoseUnit(bglToDisplay)}</span></td>
-                    <td data-value="glucose-calc-grams">${row.glucoseGrams?? ''}</td>
+                    <td data-value="glucose-calc-grams">${row.glucoseGrams.toFixed(1)?? ''}</td>
                     <td data-value="bgl-calc-up">
                         ${row.bglCalcUp === 0?
                             '' :
