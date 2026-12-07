@@ -145,6 +145,7 @@ export const FoodDatabaseView = {
     //==========================================================================
     renderAllSections() {
         this.makeAllDictionaryLowerCase();
+        this.makeAllFoodArrayLowerCase();
         this.makeAllLOGLowerCase();
         this.renderHeading();
         this.renderUncatLogToggle();
@@ -155,6 +156,7 @@ export const FoodDatabaseView = {
 
     makeAllLOGLowerCase() {
         for(let i = 0; i < localStorage.length; ++i) {
+            console.log(localStorage);
             const key = localStorage.key(i);
             if(key && key.startsWith('dailyLogData_')) {
                 try{
@@ -174,15 +176,15 @@ export const FoodDatabaseView = {
                         for(let k = 0; k < foodToLC.length; ++k) {
                             console.log(foodToLC[k]);
                             foodToLC[k]['name'] = foodToLC[k]['name'].toLowerCase();
+                            console.log(foodToLC[k]['name']);
                         }
-                        
-                        // for(let k = 0; k < )
-
-                        // newDayLog.push(logEntry);
                     }
+                    console.log(localStorage);
 
+                    console.log(key, logDataKey);    //all new data to save over
                     // localStorage.removeItem(key);
-                    // this.saveRowData(newDayLog, dateKey);                
+
+                    StorageService.saveRowData(logDataKey, dateKey);
 
                 } catch (warn) {
                     const logDataKey = localStorage.getItem(key);
@@ -193,22 +195,54 @@ export const FoodDatabaseView = {
         }
     },
 
+    makeAllFoodArrayLowerCase() {
+        this.preferences = StorageService.getPreferences();
+        console.log(this.preferences);
+        const foodArrayToLowerC = this.preferences.foodArray;
+        console.log(foodArrayToLowerC);
+
+        const arrayFoodLowered = [];
+        const arrayLength = Object.keys(foodArrayToLowerC).length;
+
+        for(let i = 0; i < arrayLength; ++i) {
+            const foodRow = foodArrayToLowerC[i];
+            console.log(foodRow['name']);
+            const foodLowered = foodRow['name'].toLowerCase();
+            foodRow['name'] = foodLowered;
+
+            arrayFoodLowered.push(foodRow);
+        }
+        console.log(arrayFoodLowered);
+
+        //sort
+        HelpString.sortNames(arrayFoodLowered, 'name');   //first by name, then by group
+        HelpString.sortNames(arrayFoodLowered, 'group');
+        // return;
+
+        console.log(arrayFoodLowered);
+        this.preferences.foodAllArray = arrayFoodLowered;
+
+        console.log(this.preferences.foodAllArray);
+
+        StorageService.savePreferences(this.preferences);
+    },
+
     makeAllDictionaryLowerCase() {
         this.preferences = StorageService.getPreferences();
         const foodDictionaryToLowerC = this.preferences.foodDictionary;
 
-        const arrayLowered = [];
+        const arrayDictionLowered = [];
 
         for(let i = 0; i < foodDictionaryToLowerC.length; ++i) {
             const food = foodDictionaryToLowerC[i];
             console.log(food);
             const foodLowered = food.toLowerCase();
-            arrayLowered.push(foodLowered);
+            arrayDictionLowered.push(foodLowered);
         }
-        console.log(arrayLowered);
+        console.log(arrayDictionLowered);
         // return;
 
-        this.preferences.foodDictionary = arrayLowered;
+        this.preferences.foodDictionary = arrayDictionLowered;
 
         console.log(this.preferences.foodDictionary);
 
@@ -284,6 +318,7 @@ export const FoodDatabaseView = {
         const tableBody = document.getElementById('thumb-rules-tbody');
         const foods = this.foodAllArray;
         const catArray = prefs.foodMealTimes;
+        console.log(this.foodAllArray);
 
         const refFoodObj = prefs.referenceFood;
         const refFood = refFoodObj.name;
@@ -731,6 +766,10 @@ export const FoodDatabaseView = {
                 const food = event.target.dataset.index;
                 this.deleteFoodEntry(food);
                 this.deleteDictionaryFood(food);
+
+                //moving here
+                this.renderExtantFoodsTable();
+                this.renderUncategorisedLogFoods();
             });
         }
         
@@ -860,10 +899,10 @@ export const FoodDatabaseView = {
         const deleteIndex = foodsArray.findIndex(obj => obj.name === food);
         foodsArray.splice(deleteIndex, 1);
 
-        StorageService.savePreferences(this.preferences);
+        //local foodAllArray to update
+        this.foodAllArray = foodsArray;
 
-        this.renderExtantFoodsTable();
-        this.renderUncategorisedLogFoods();
+        StorageService.savePreferences(this.preferences);
     },
 
     //------------ [FUNCTION DYNAMIC 3] ---------------
