@@ -228,7 +228,7 @@ export const ChartOptions = {
     },
     dashBigOptions: {
         name: 'dash big', chartClass: 'size-md',
-        width: 192, height: 96, pad: {top: 8, right: 8, bottom: 8, left: 8}, font: 8, strokeWidth: 2,
+        width: 192, height: 96, pad: {top: 0, right: 8, bottom: 8, left: 8}, font: 8, strokeWidth: 2,
     },
     dashSmallOptions: {
         name: 'dash small', chartClass: 'size-md',
@@ -236,7 +236,7 @@ export const ChartOptions = {
     },
     dashSeasonBigOptions: {
         name: 'dash season big', chartClass: 'size-sm',
-        width: 64, height: 40, pad: {top: 4, right: 4, bottom: 4, left: 4}, font: 8, strokeWidth: 1,
+        width: 64, height: 40, pad: {top: 0, right: 4, bottom: 4, left: 4}, font: 8, strokeWidth: 1,
     },
     dashSeasonSmallOptions: {
         name: 'dash season small', chartClass: 'size-sm',
